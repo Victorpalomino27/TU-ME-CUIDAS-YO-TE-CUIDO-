@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tú Me Cuidas" />
+  <title>Tú Me Cuidas, Yo Te Cuido</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --wpp: #25d366;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 16px 0 40px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
+    .title-wrap h1 { font-size: 1.2rem; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+    .title-wrap p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; }
+
+    .icon-btn, .btn-secondary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary { background: var(--card-2); padding: 10px 14px; white-space: nowrap; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .alert-banner {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert-banner.active { display: block; }
+
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .status-btn {
+      border: none; border-radius: 16px; padding: 16px 12px; color: #fff; font-weight: 700;
+      font-size: 0.95rem; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .status-btn span.emoji { font-size: 1.6rem; }
+    .st-home { background: linear-gradient(135deg, #059669, #10b981); }
+    .st-work { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .st-way  { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .st-help { background: linear-gradient(135deg, #dc2626, #ef4444); }
+
+    .wpp-btn {
+      width: 100%; background: var(--wpp); color: #062e16; border: none; border-radius: 14px;
+      padding: 14px; font-weight: 800; font-size: 0.95rem; margin-top: 12px; cursor: pointer;
+    }
+
+    .member-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .member-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .member-info strong { display: block; font-size: 0.98rem; }
+    .member-info small { color: var(--muted); font-size: 0.8rem; }
+
+    .badge { padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+    .b-home { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .b-work { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .b-way  { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .b-help { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .b-none { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal.open { display: flex; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid var(--blue); color: #fff; padding: 10px 16px;
+      border-radius: 999px; font-size: 0.85rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 60;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-wrap">
+        <h1>🛡️ Tú Me Cuidas, Yo Te Cuido</h1>
+        <p id="roomSubtitle">Código: FAMILIA-UNIDA · Local</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openModal('familyModal')">👨‍👩‍👧 Familia</button>
+        <button class="icon-btn" onclick="openModal('iosModal')">📲 iPhone</button>
+      </div>
+    </header>
+
+    <div id="helpAlert" class="alert-banner"></div>
+
+    <div class="card">
+      <label for="memberSelect">¿Quién reporta ahora?</label>
+      <select id="memberSelect" onchange="saveSelectedMember()"></select>
+
+      <div style="margin-top: 12px;">
+        <label for="noteInput">Nota rápida (opcional)</label>
+        <input id="noteInput" type="text" placeholder="Ej: Ya voy saliendo / Llego en 20 min" />
+      </div>
+
+      <div class="status-grid">
+        <button class="status-btn st-home" onclick="updateStatus('home')"><span class="emoji">🏠</span><span>Llegué a casa</span></button>
+        <button class="status-btn st-work" onclick="updateStatus('work')"><span class="emoji">💼</span><span>En el trabajo</span></button>
+        <button class="status-btn st-way"  onclick="updateStatus('way')"><span class="emoji">🚶</span><span>Voy en camino</span></button>
+        <button class="status-btn st-help" onclick="updateStatus('help')"><span class="emoji">🆘</span><span>Necesito apoyo</span></button>
+      </div>
+
+      <button class="wpp-btn" onclick="shareToWhatsApp()">📲 Enviar mi estado al grupo de WhatsApp</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+        <label style="margin:0;">Estado de la familia</label>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-secondary" style="padding:6px 10px; font-size:0.75rem;" onclick="pullCloudState(true)">Actualizar</button>
+          <button class="btn-secondary" style="padding:6px 10px; font-size:0.75rem;" onclick="inviteWhatsApp()">Invitar por WPP</button>
+        </div>
+      </div>
+      <div id="membersList"></div>
+    </div>
+  </div>
+
+  <div id="familyModal" class="modal" onclick="closeModalOutside(event, 'familyModal')">
+    <div class="modal-box">
+      <h3>👨‍👩‍👧 Integrantes y Código</h3>
+      <label for="familyCodeInput">Código de familia (compártelo)</label>
+      <div class="row" style="margin-bottom:14px;">
+        <input id="familyCodeInput" type="text" placeholder="Ej: FAMILIA-CALI" />
+        <button class="btn-secondary" onclick="saveFamilyCode()">Guardar</button>
+      </div>
+      <label for="newMemberInput">Agregar familiar</label>
+      <div class="row" style="margin-bottom:14px;">
+        <input id="newMemberInput" type="text" placeholder="Nombre (Ej: Mamá, Hermano)" />
+        <button class="btn-secondary" onclick="addMember()">Agregar</button>
+      </div>
+      <div id="manageMembersList" style="max-height:180px; overflow-y:auto; margin-bottom:12px;"></div>
+      <button class="btn-secondary" style="width:100%;" onclick="closeModal('familyModal')">Listo</button>
+    </div>
+  </div>
+
+  <div id="iosModal" class="modal" onclick="closeModalOutside(event, 'iosModal')">
+    <div class="modal-box">
+      <h3>📲 Poner en pantalla de inicio (iPhone)</h3>
+      <ol style="padding-left:20px; color:#cbd5e1; line-height:1.6; font-size:0.9rem;">
+        <li>Abre el enlace publicado (HTTPS) en <strong>Safari</strong>.</li>
+        <li>Toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.</li>
+      </ol>
+      <button class="btn-secondary" style="width:100%;" onclick="closeModal('iosModal')">Entendido</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CLOUD_CONFIG = {
+      url: "https://rvscxxqnkdejbmvtbvnq.supabase.co",
+      anonKey: "sb_publishable_qebNNB7Yjx-q4vEoSNWLzA_dW4WTXN3"
+    };
+
+    const STORAGE_KEY = "tmc_ytc_data_v2";
+    const STATUS_META = {
+      home: { label: "Llegó a casa 🏠", badge: "b-home" },
+      work: { label: "En el trabajo 💼", badge: "b-work" },
+      way:  { label: "Va en camino 🚶", badge: "b-way" },
+      help: { label: "Necesita apoyo 🆘", badge: "b-help" },
+      none: { label: "Sin reporte aún", badge: "b-none" }
+    };
+
+    const cloudEnabled = Boolean(CLOUD_CONFIG.url && CLOUD_CONFIG.anonKey);
+    let state = loadLocalState();
+
+    function defaultRoom(code) {
+      return {
+        familyCode: code,
+        updatedAtMs: Date.now(),
+        members: [
+          { id: "1", name: "Yo", status: "none", note: "", updatedAt: "" },
+          { id: "2", name: "Mamá", status: "none", note: "", updatedAt: "" },
+          { id: "3", name: "Hermano/a", status: "none", note: "", updatedAt: "" }
+        ]
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (parsed && parsed.rooms) return parsed;
+      } catch (e) {}
+      const code = "FAMILIA-UNIDA";
+      return { activeCode: code, selectedId: "1", rooms: { [code]: defaultRoom(code) } };
+    }
+
+    function currentRoom() {
+      const code = state.activeCode || "FAMILIA-UNIDA";
+      if (!state.rooms[code]) state.rooms[code] = defaultRoom(code);
+      return state.rooms[code];
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function pushCloudState() {
+      if (!cloudEnabled) return;
+      const room = currentRoom();
+      room.updatedAtMs = Date.now();
+      await fetch(`${CLOUD_CONFIG.url}/rest/v1/family_rooms?on_conflict=code`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: CLOUD_CONFIG.anonKey,
+          Authorization: `Bearer ${CLOUD_CONFIG.anonKey}`,
+          Prefer: "resolution=merge-duplicates"
+        },
+        body: JSON.stringify([{ code: room.familyCode, data: room, updated_at: new Date().toISOString() }])
+      });
+    }
+
+    async function pullCloudState(notify = false) {
+      if (!cloudEnabled) {
+        if (notify) showToast("Modo local: agrega CLOUD_CONFIG para sincronizar");
+        return;
+      }
+      const code = encodeURIComponent(currentRoom().familyCode);
+      const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/family_rooms?code=eq.${code}&select=data`, {
+        headers: {
+          apikey: CLOUD_CONFIG.anonKey,
+          Authorization: `Bearer ${CLOUD_CONFIG.anonKey}`
+        }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (rows[0]?.data) {
+        const remote = rows[0].data;
+        const local = currentRoom();
+        if ((remote.updatedAtMs || 0) >= (local.updatedAtMs || 0)) {
+          state.rooms[local.familyCode] = remote;
+          saveLocalState();
+          render();
+          if (notify) showToast("Sincronizado con la familia");
+        }
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function formatTime() {
+      return new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function render() {
+      const room = currentRoom();
+      document.getElementById("roomSubtitle").textContent =
+        `Código: ${room.familyCode} · ${cloudEnabled ? "En vivo" : "Local"}`;
+      document.getElementById("familyCodeInput").value = room.familyCode;
+
+      const select = document.getElementById("memberSelect");
+      select.innerHTML = "";
+      room.members.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.name;
+        if (m.id === state.selectedId) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      const list = document.getElementById("membersList");
+      list.innerHTML = "";
+      const helpMembers = [];
+
+      room.members.forEach(m => {
+        const meta = STATUS_META[m.status] || STATUS_META.none;
+        if (m.status === "help") helpMembers.push(m);
+        const item = document.createElement("div");
+        item.className = "member-item";
+        item.innerHTML = `
+          <div class="member-info">
+            <strong>${escapeHtml(m.name)}</strong>
+            <small>${m.updatedAt ? "Hoy " + m.updatedAt : "Sin hora"}${m.note ? " · " + escapeHtml(m.note) : ""}</small>
+          </div>
+          <span class="badge ${meta.badge}">${meta.label}</span>
+        `;
+        list.appendChild(item);
+      });
+
+      const alertBox = document.getElementById("helpAlert");
+      if (helpMembers.length > 0) {
+        alertBox.innerHTML = `<strong>🆘 ALERTA FAMILIAR:</strong> ${escapeHtml(helpMembers.map(x => x.name).join(", "))} pidió apoyo.`;
+        alertBox.classList.add("active");
+      } else {
+        alertBox.classList.remove("active");
+      }
+
+      const manage = document.getElementById("manageMembersList");
+      manage.innerHTML = "";
+      room.members.forEach(m => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);";
+        row.innerHTML = `
+          <span>${escapeHtml(m.name)}</span>
+          ${room.members.length > 1 ? `<button class="btn-secondary" style="padding:4px 10px;font-size:0.75rem;color:#fca5a5;" onclick="removeMember('${m.id}')">Quitar</button>` : ""}
+        `;
+        manage.appendChild(row);
+      });
+    }
+
+    function saveSelectedMember() {
+      state.selectedId = document.getElementById("memberSelect").value;
+      saveLocalState();
+    }
+
+    async function updateStatus(statusKey) {
+      const room = currentRoom();
+      const member = room.members.find(m => m.id === state.selectedId) || room.members[0];
+      if (!member) return;
+      member.status = statusKey;
+      member.note = document.getElementById("noteInput").value.trim();
+      member.updatedAt = formatTime();
+      document.getElementById("noteInput").value = "";
+      saveLocalState();
+      render();
+      await pushCloudState();
+      showToast(`Estado actualizado: ${member.name}`);
+    }
+
+    function shareToWhatsApp() {
+      const room = currentRoom();
+      const member = room.members.find(m => m.id === state.selectedId) || room.members[0];
+      if (!member) return;
+      const meta = STATUS_META[member.status] || STATUS_META.none;
+      const notaTxt = member.note ? `\n📝 Nota: ${member.note}` : "";
+      const msg = `🛡️ *Tú Me Cuidas, Yo Te Cuido*\n👤 *${member.name}*: ${meta.label}\n🕒 Hora: ${member.updatedAt || formatTime()}${notaTxt}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function inviteWhatsApp() {
+      const room = currentRoom();
+      const msg = `🛡️ *Únete a nuestra red: Tú Me Cuidas, Yo Te Cuido*\n🔑 Código: *${room.familyCode}*\n📲 Abre aquí: ${window.location.href}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    async function saveFamilyCode() {
+      const val = document.getElementById("familyCodeInput").value.trim().toUpperCase();
+      if (!val) return;
+      state.activeCode = val;
+      if (!state.rooms[val]) state.rooms[val] = defaultRoom(val);
+      saveLocalState();
+      render();
+      await pullCloudState(true);
+    }
+
+    async function addMember() {
+      const input = document.getElementById("newMemberInput");
+      const name = input.value.trim();
+      if (!name) return;
+      const room = currentRoom();
+      const id = String(Date.now());
+      room.members.push({ id, name, status: "none", note: "", updatedAt: "" });
+      state.selectedId = id;
+      input.value = "";
+      saveLocalState();
+      render();
+      await pushCloudState();
+    }
+
+    async function removeMember(id) {
+      const room = currentRoom();
+      room.members = room.members.filter(m => m.id !== id);
+      if (state.selectedId === id && room.members[0]) state.selectedId = room.members[0].id;
+      saveLocalState();
+      render();
+      await pushCloudState();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    render();
+    pullCloudState(false);
+    setInterval(() => pullCloudState(false), 8000);
+  </script>
+</body>
+</html>
