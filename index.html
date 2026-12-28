@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tú Me Cuidas" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="data:," />
   <title>Tú Me Cuidas, Yo Te Cuido</title>
   <style>
     :root {
@@ -38,9 +40,9 @@
     }
 
     .container { max-width: 480px; margin: 0 auto; padding: 16px 0 40px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
-    .title-wrap h1 { font-size: 1.2rem; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
-    .title-wrap p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+    .title-wrap h1 { font-size: 1.15rem; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+    .title-wrap p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
     .header-actions { display: flex; gap: 8px; }
 
     .icon-btn, .btn-secondary {
@@ -48,17 +50,45 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
+      padding: 8px 11px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
     }
     .btn-secondary { background: var(--card-2); padding: 10px 14px; white-space: nowrap; }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .who-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .who-bar small { color: var(--muted); display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .who-bar strong { font-size: 1.05rem; color: #fff; }
+
+    .panic-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 18px 14px;
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.05rem;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(239, 68, 68, 0.28);
+      margin-bottom: 12px;
+    }
+
     .alert-banner {
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.65);
       color: #fecaca;
       border-radius: 16px;
       padding: 14px;
@@ -66,6 +96,17 @@
       display: none;
     }
     .alert-banner.active { display: block; }
+    .alert-banner a {
+      display: inline-block;
+      margin-top: 8px;
+      background: #ef4444;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
 
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
     input, select {
@@ -80,26 +121,27 @@
     }
     .row { display: flex; gap: 8px; margin-top: 8px; }
 
-    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
     .status-btn {
-      border: none; border-radius: 16px; padding: 16px 12px; color: #fff; font-weight: 700;
-      font-size: 0.95rem; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+      border: none; border-radius: 16px; padding: 14px 8px; color: #fff; font-weight: 700;
+      font-size: 0.85rem; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
     }
-    .status-btn span.emoji { font-size: 1.6rem; }
+    .status-btn span.emoji { font-size: 1.45rem; }
     .st-home { background: linear-gradient(135deg, #059669, #10b981); }
     .st-work { background: linear-gradient(135deg, #2563eb, #3b82f6); }
     .st-way  { background: linear-gradient(135deg, #d97706, #f59e0b); }
-    .st-help { background: linear-gradient(135deg, #dc2626, #ef4444); }
 
     .wpp-btn {
       width: 100%; background: var(--wpp); color: #062e16; border: none; border-radius: 14px;
       padding: 14px; font-weight: 800; font-size: 0.95rem; margin-top: 12px; cursor: pointer;
     }
 
-    .member-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .member-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .member-item:last-child { border-bottom: none; padding-bottom: 0; }
     .member-info strong { display: block; font-size: 0.98rem; }
-    .member-info small { color: var(--muted); font-size: 0.8rem; }
+    .member-info small { color: var(--muted); font-size: 0.8rem; display: block; margin-top: 2px; }
+    .member-note { color: #e2e8f0; font-size: 0.83rem; margin-top: 4px; }
+    .map-link { color: #93c5fd; font-size: 0.8rem; text-decoration: underline; display: inline-block; margin-top: 4px; }
 
     .badge { padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
     .b-home { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
@@ -108,7 +150,7 @@
     .b-help { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
     .b-none { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
 
-    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal.open { display: flex; }
     .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; }
 
@@ -129,26 +171,35 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn" onclick="openModal('familyModal')">👨‍👩‍👧 Familia</button>
-        <button class="icon-btn" onclick="openModal('iosModal')">📲 iPhone</button>
+        <button class="icon-btn" onclick="openModal('iosModal')">📲 App</button>
       </div>
     </header>
 
     <div id="helpAlert" class="alert-banner"></div>
 
     <div class="card">
-      <label for="memberSelect">¿Quién reporta ahora?</label>
-      <select id="memberSelect" onchange="saveSelectedMember()"></select>
+      <div class="who-bar">
+        <div>
+          <small>Este teléfono es</small>
+          <strong id="deviceMemberLabel">Configurando...</strong>
+        </div>
+        <button class="btn-secondary" style="padding:8px 12px; font-size:0.8rem;" onclick="openWhoModal()">Cambiar</button>
+      </div>
+
+      <button class="panic-btn" onclick="updateStatus('help')">🆘 EMERGENCIA / ENVIAR UBICACIÓN YA</button>
+
+      <div class="status-grid">
+        <button class="status-btn st-home" onclick="updateStatus('home')"><span class="emoji">🏠</span><span>En casa</span></button>
+        <button class="status-btn st-work" onclick="updateStatus('work')"><span class="emoji">💼</span><span>Trabajo</span></button>
+        <button class="status-btn st-way"  onclick="updateStatus('way')"><span class="emoji">🚶</span><span>En camino</span></button>
+      </div>
 
       <div style="margin-top: 12px;">
         <label for="noteInput">Nota rápida (opcional)</label>
-        <input id="noteInput" type="text" placeholder="Ej: Ya voy saliendo / Llego en 20 min" />
-      </div>
-
-      <div class="status-grid">
-        <button class="status-btn st-home" onclick="updateStatus('home')"><span class="emoji">🏠</span><span>Llegué a casa</span></button>
-        <button class="status-btn st-work" onclick="updateStatus('work')"><span class="emoji">💼</span><span>En el trabajo</span></button>
-        <button class="status-btn st-way"  onclick="updateStatus('way')"><span class="emoji">🚶</span><span>Voy en camino</span></button>
-        <button class="status-btn st-help" onclick="updateStatus('help')"><span class="emoji">🆘</span><span>Necesito apoyo</span></button>
+        <div class="row" style="margin-top:0;">
+          <input id="noteInput" type="text" placeholder="Ej: Ya voy saliendo / Llego en 20 min" />
+          <button class="btn-secondary" onclick="sendNoteOnly()">Enviar nota</button>
+        </div>
       </div>
 
       <button class="wpp-btn" onclick="shareToWhatsApp()">📲 Enviar mi estado al grupo de WhatsApp</button>
@@ -158,11 +209,22 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
         <label style="margin:0;">Estado de la familia</label>
         <div style="display:flex; gap:6px;">
+          <button class="btn-secondary" style="padding:6px 10px; font-size:0.75rem;" onclick="enableAlerts()">🔔 Alertas</button>
           <button class="btn-secondary" style="padding:6px 10px; font-size:0.75rem;" onclick="pullCloudState(true)">Actualizar</button>
-          <button class="btn-secondary" style="padding:6px 10px; font-size:0.75rem;" onclick="inviteWhatsApp()">Invitar por WPP</button>
+          <button class="btn-secondary" style="padding:6px 10px; font-size:0.75rem;" onclick="inviteWhatsApp()">Invitar</button>
         </div>
       </div>
       <div id="membersList"></div>
+    </div>
+  </div>
+
+  <!-- Modal de identidad fija por teléfono (solo 1 vez) -->
+  <div id="whoModal" class="modal">
+    <div class="modal-box">
+      <h3>📱 ¿Quién usa este teléfono?</h3>
+      <p style="color:#94a3b8; font-size:0.88rem; margin-top:4px;">Quedará guardado aquí para que en una emergencia no tengas que configurar nada.</p>
+      <select id="whoSelectModal" style="margin-bottom:14px;"></select>
+      <button class="wpp-btn" style="margin-top:0; background:#2563eb; color:#fff;" onclick="confirmDeviceMember()">Guardar en este teléfono</button>
     </div>
   </div>
 
@@ -176,7 +238,7 @@
       </div>
       <label for="newMemberInput">Agregar familiar</label>
       <div class="row" style="margin-bottom:14px;">
-        <input id="newMemberInput" type="text" placeholder="Nombre (Ej: Mamá, Hermano)" />
+        <input id="newMemberInput" type="text" placeholder="Nombre (Ej: Esposa, Mamá)" />
         <button class="btn-secondary" onclick="addMember()">Agregar</button>
       </div>
       <div id="manageMembersList" style="max-height:180px; overflow-y:auto; margin-bottom:12px;"></div>
@@ -186,10 +248,10 @@
 
   <div id="iosModal" class="modal" onclick="closeModalOutside(event, 'iosModal')">
     <div class="modal-box">
-      <h3>📲 Poner en pantalla de inicio (iPhone)</h3>
-      <ol style="padding-left:20px; color:#cbd5e1; line-height:1.6; font-size:0.9rem;">
-        <li>Abre el enlace publicado (HTTPS) en <strong>Safari</strong>.</li>
-        <li>Toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.</li>
+      <h3>📲 Dejarla siempre abierta como app</h3>
+      <ol style="padding-left:20px; color:#cbd5e1; line-height:1.65; font-size:0.9rem;">
+        <li><strong>Android / Chrome:</strong> toca los 3 puntos ⋮ → <strong>Instalar aplicación</strong> o <strong>Agregar a pantalla principal</strong>.</li>
+        <li><strong>iPhone / Safari:</strong> toca <strong>Compartir</strong> → <strong>Agregar a inicio</strong>.</li>
       </ol>
       <button class="btn-secondary" style="width:100%;" onclick="closeModal('iosModal')">Entendido</button>
     </div>
@@ -204,6 +266,7 @@
     };
 
     const STORAGE_KEY = "tmc_ytc_data_v2";
+    const DEVICE_MEMBER_KEY = "tmc_device_member_id_v1";
     const STATUS_META = {
       home: { label: "Llegó a casa 🏠", badge: "b-home" },
       work: { label: "En el trabajo 💼", badge: "b-work" },
@@ -214,15 +277,17 @@
 
     const cloudEnabled = Boolean(CLOUD_CONFIG.url && CLOUD_CONFIG.anonKey);
     let state = loadLocalState();
+    let deviceMemberId = localStorage.getItem(DEVICE_MEMBER_KEY) || "";
+    let lastAlertSignature = "";
 
     function defaultRoom(code) {
       return {
         familyCode: code,
         updatedAtMs: Date.now(),
         members: [
-          { id: "1", name: "Yo", status: "none", note: "", updatedAt: "" },
-          { id: "2", name: "Mamá", status: "none", note: "", updatedAt: "" },
-          { id: "3", name: "Hermano/a", status: "none", note: "", updatedAt: "" }
+          { id: "1", name: "Yo", status: "none", note: "", updatedAt: "", locationUrl: "" },
+          { id: "2", name: "Esposa", status: "none", note: "", updatedAt: "", locationUrl: "" },
+          { id: "3", name: "Mamá", status: "none", note: "", updatedAt: "", locationUrl: "" }
         ]
       };
     }
@@ -242,8 +307,80 @@
       return state.rooms[code];
     }
 
+    function activeMember() {
+      const room = currentRoom();
+      const targetId = deviceMemberId || state.selectedId;
+      return room.members.find(m => m.id === targetId) || room.members[0];
+    }
+
     function saveLocalState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function openWhoModal() {
+      const room = currentRoom();
+      const sel = document.getElementById("whoSelectModal");
+      sel.innerHTML = "";
+      room.members.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.name;
+        if (m.id === (deviceMemberId || state.selectedId)) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      openModal("whoModal");
+    }
+
+    function confirmDeviceMember() {
+      const chosen = document.getElementById("whoSelectModal").value;
+      deviceMemberId = chosen;
+      state.selectedId = chosen;
+      localStorage.setItem(DEVICE_MEMBER_KEY, chosen);
+      saveLocalState();
+      closeModal("whoModal");
+      render();
+      showToast("Identidad guardada en este teléfono");
+    }
+
+    async function enableAlerts() {
+      if (!("Notification" in window)) {
+        showToast("Este navegador no soporta notificaciones");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      showToast(perm === "granted" ? "Alertas SOS activadas" : "Permiso denegado");
+    }
+
+    function notifyHelpAlert(helpMembers) {
+      const sig = helpMembers.map(m => `${m.id}:${m.updatedAt}:${m.locationUrl || ""}`).join("|");
+      if (!sig || sig === lastAlertSignature) return;
+      lastAlertSignature = sig;
+
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 500]);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        const names = helpMembers.map(m => m.name).join(", ");
+        const firstUrl = helpMembers.find(m => m.locationUrl)?.locationUrl || "";
+        const n = new Notification("🆘 ALERTA FAMILIAR", {
+          body: `${names} pidió apoyo.${firstUrl ? " Toca para ver ubicación." : ""}`
+        });
+        if (firstUrl) n.onclick = () => window.open(firstUrl, "_blank");
+      }
+    }
+
+    function getCurrentLocationUrl() {
+      return new Promise(resolve => {
+        if (!navigator.geolocation) return resolve("");
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lng = pos.coords.longitude.toFixed(6);
+            resolve(`https://www.google.com/maps?q=${lat},${lng}`);
+          },
+          () => resolve(""),
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
+        );
+      });
     }
 
     async function pushCloudState() {
@@ -268,7 +405,7 @@
         if (!res.ok) {
           const errText = await res.text();
           console.error("Supabase POST error:", res.status, errText);
-          showToast(`Error nube (${res.status}): revisa API Key`);
+          showToast(`Error nube (${res.status})`);
           return false;
         }
         return true;
@@ -281,7 +418,7 @@
 
     async function pullCloudState(notify = false) {
       if (!cloudEnabled) {
-        if (notify) showToast("Modo local: agrega CLOUD_CONFIG para sincronizar");
+        if (notify) showToast("Modo local: agrega CLOUD_CONFIG");
         return;
       }
       try {
@@ -330,19 +467,11 @@
 
     function render() {
       const room = currentRoom();
+      const member = activeMember();
       document.getElementById("roomSubtitle").textContent =
         `Código: ${room.familyCode} · ${cloudEnabled ? "En vivo" : "Local"}`;
       document.getElementById("familyCodeInput").value = room.familyCode;
-
-      const select = document.getElementById("memberSelect");
-      select.innerHTML = "";
-      room.members.forEach(m => {
-        const opt = document.createElement("option");
-        opt.value = m.id;
-        opt.textContent = m.name;
-        if (m.id === state.selectedId) opt.selected = true;
-        select.appendChild(opt);
-      });
+      document.getElementById("deviceMemberLabel").textContent = member ? member.name : "Sin asignar";
 
       const list = document.getElementById("membersList");
       list.innerHTML = "";
@@ -356,7 +485,9 @@
         item.innerHTML = `
           <div class="member-info">
             <strong>${escapeHtml(m.name)}</strong>
-            <small>${m.updatedAt ? "Hoy " + m.updatedAt : "Sin hora"}${m.note ? " · " + escapeHtml(m.note) : ""}</small>
+            <small>${m.updatedAt ? "Hoy " + m.updatedAt : "Sin hora"}</small>
+            ${m.note ? `<div class="member-note">📝 ${escapeHtml(m.note)}</div>` : ""}
+            ${m.locationUrl ? `<a class="map-link" href="${escapeHtml(m.locationUrl)}" target="_blank" rel="noopener">📍 Ver ubicación en mapa</a>` : ""}
           </div>
           <span class="badge ${meta.badge}">${meta.label}</span>
         `;
@@ -365,10 +496,16 @@
 
       const alertBox = document.getElementById("helpAlert");
       if (helpMembers.length > 0) {
-        alertBox.innerHTML = `<strong>🆘 ALERTA FAMILIAR:</strong> ${escapeHtml(helpMembers.map(x => x.name).join(", "))} pidió apoyo.`;
+        const linksHtml = helpMembers
+          .filter(x => x.locationUrl)
+          .map(x => `<a href="${escapeHtml(x.locationUrl)}" target="_blank" rel="noopener">📍 Ver ubicación de ${escapeHtml(x.name)}</a>`)
+          .join(" ");
+        alertBox.innerHTML = `<div><strong>🆘 ALERTA FAMILIAR:</strong> ${escapeHtml(helpMembers.map(x => x.name).join(", "))} pidió apoyo.</div>${linksHtml}`;
         alertBox.classList.add("active");
+        notifyHelpAlert(helpMembers);
       } else {
         alertBox.classList.remove("active");
+        lastAlertSignature = "";
       }
 
       const manage = document.getElementById("manageMembersList");
@@ -384,32 +521,60 @@
       });
     }
 
-    function saveSelectedMember() {
-      state.selectedId = document.getElementById("memberSelect").value;
+    async function sendNoteOnly() {
+      const input = document.getElementById("noteInput");
+      const text = input.value.trim();
+      if (!text) {
+        showToast("Escribe una nota primero");
+        return;
+      }
+      const member = activeMember();
+      if (!member) return;
+      member.note = text;
+      member.updatedAt = formatTime();
+      input.value = "";
       saveLocalState();
+      render();
+      const ok = await pushCloudState();
+      if (ok) showToast(`Nota enviada por ${member.name}`);
     }
 
     async function updateStatus(statusKey) {
-      const room = currentRoom();
-      const member = room.members.find(m => m.id === state.selectedId) || room.members[0];
+      const member = activeMember();
       if (!member) return;
+
+      const typedNote = document.getElementById("noteInput").value.trim();
+      if (typedNote) member.note = typedNote;
       member.status = statusKey;
-      member.note = document.getElementById("noteInput").value.trim();
       member.updatedAt = formatTime();
+
+      if (statusKey === "help") {
+        showToast("Obteniendo ubicación GPS para SOS...");
+        member.locationUrl = await getCurrentLocationUrl();
+      } else {
+        member.locationUrl = "";
+      }
+
       document.getElementById("noteInput").value = "";
       saveLocalState();
       render();
       const ok = await pushCloudState();
-      if (ok) showToast(`Estado actualizado: ${member.name}`);
+      if (ok) {
+        showToast(statusKey === "help" ? "SOS enviado con ubicación" : `Estado actualizado: ${member.name}`);
+      }
+      if (statusKey === "help") {
+        shareToWhatsApp(member);
+      }
     }
 
-    function shareToWhatsApp() {
-      const room = currentRoom();
-      const member = room.members.find(m => m.id === state.selectedId) || room.members[0];
+    function shareToWhatsApp(targetMember) {
+      const member = targetMember || activeMember();
       if (!member) return;
       const meta = STATUS_META[member.status] || STATUS_META.none;
       const notaTxt = member.note ? `\n📝 Nota: ${member.note}` : "";
-      const msg = `🛡️ *Tú Me Cuidas, Yo Te Cuido*\n👤 *${member.name}*: ${meta.label}\n🕒 Hora: ${member.updatedAt || formatTime()}${notaTxt}`;
+      const locTxt = member.locationUrl ? `\n📍 Ubicación: ${member.locationUrl}` : "";
+      const header = member.status === "help" ? "🆘 *ALERTA DE PELIGRO — Tú Me Cuidas*" : "🛡️ *Tú Me Cuidas, Yo Te Cuido*";
+      const msg = `${header}\n👤 *${member.name}*: ${meta.label}\n🕒 Hora: ${member.updatedAt || formatTime()}${notaTxt}${locTxt}`;
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     }
 
@@ -435,8 +600,7 @@
       if (!name) return;
       const room = currentRoom();
       const id = String(Date.now());
-      room.members.push({ id, name, status: "none", note: "", updatedAt: "" });
-      state.selectedId = id;
+      room.members.push({ id, name, status: "none", note: "", updatedAt: "", locationUrl: "" });
       input.value = "";
       saveLocalState();
       render();
@@ -446,7 +610,10 @@
     async function removeMember(id) {
       const room = currentRoom();
       room.members = room.members.filter(m => m.id !== id);
-      if (state.selectedId === id && room.members[0]) state.selectedId = room.members[0].id;
+      if (deviceMemberId === id) {
+        deviceMemberId = room.members[0]?.id || "";
+        localStorage.setItem(DEVICE_MEMBER_KEY, deviceMemberId);
+      }
       saveLocalState();
       render();
       await pushCloudState();
@@ -459,7 +626,15 @@
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    // Registrar Service Worker básico en memoria para soporte PWA en HTTPS
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+      const swCode = `self.addEventListener("fetch", () => {});`;
+      const blob = new Blob([swCode], { type: "application/javascript" });
+      navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    }
+
     render();
+    if (!deviceMemberId) openWhoModal();
     pullCloudState(false);
     setInterval(() => pullCloudState(false), 8000);
   </script>
