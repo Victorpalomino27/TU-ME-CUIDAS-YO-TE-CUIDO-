@@ -288,7 +288,7 @@
     function defaultRoom(code) {
       return {
         familyCode: code,
-        updatedAtMs: Date.now(),
+        updatedAtMs: 0,
         members: [
           { id: "1", name: "Yo", phone: "", status: "none", note: "", updatedAt: "", locationUrl: "" },
           { id: "2", name: "Esposa", phone: "", status: "none", note: "", updatedAt: "", locationUrl: "" },
@@ -595,10 +595,14 @@
       const member = targetMember || activeMember();
       if (!member) return;
       const meta = STATUS_META[member.status] || STATUS_META.none;
-      const notaTxt = member.note ? `\n📝 Nota: ${member.note}` : "";
-      const locTxt = member.locationUrl ? `\n📍 Ubicación: ${member.locationUrl}` : "";
-      const header = member.status === "help" ? "🆘 *ALERTA DE PELIGRO — Tú Me Cuidas*" : "🛡️ *Tú Me Cuidas, Yo Te Cuido*";
-      const msg = `${header}\n👤 *${member.name}*: ${meta.label}\n🕒 Hora: ${member.updatedAt || formatTime()}${notaTxt}${locTxt}`;
+      const cleanPhone = normalizePhone(member.phone);
+      const notaTxt = member.note ? `\nNota: ${member.note}` : "";
+      const locTxt = member.locationUrl ? `\nUbicacion: ${member.locationUrl}` : "";
+      const telTxt = cleanPhone ? `\nTelefono: +${cleanPhone}` : "";
+      const header = member.status === "help"
+        ? "\uD83C\uDD98 *ALERTA DE PELIGRO - Tu Me Cuidas*"
+        : "\uD83D\uDEE1\uFE0F *Tu Me Cuidas, Yo Te Cuido*";
+      const msg = `${header}\n*${member.name}*: ${meta.label}\nHora: ${member.updatedAt || formatTime()}${notaTxt}${locTxt}${telTxt}`;
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     }
 
