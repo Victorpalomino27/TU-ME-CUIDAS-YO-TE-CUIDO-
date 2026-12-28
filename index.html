@@ -96,17 +96,18 @@
       display: none;
     }
     .alert-banner.active { display: block; }
+    .alert-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .alert-banner a {
       display: inline-block;
-      margin-top: 8px;
       background: #ef4444;
       color: #fff;
       text-decoration: none;
       padding: 8px 12px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
+    .alert-banner a.call-link { background: #10b981; color: #052e16; }
 
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
     input, select {
@@ -141,7 +142,9 @@
     .member-info strong { display: block; font-size: 0.98rem; }
     .member-info small { color: var(--muted); font-size: 0.8rem; display: block; margin-top: 2px; }
     .member-note { color: #e2e8f0; font-size: 0.83rem; margin-top: 4px; }
-    .map-link { color: #93c5fd; font-size: 0.8rem; text-decoration: underline; display: inline-block; margin-top: 4px; }
+    .quick-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .map-link { color: #93c5fd; font-size: 0.8rem; text-decoration: underline; }
+    .phone-link { color: #6ee7b7; font-size: 0.8rem; text-decoration: underline; font-weight: 600; }
 
     .badge { padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
     .b-home { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
@@ -152,7 +155,7 @@
 
     .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal.open { display: flex; }
-    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -218,7 +221,6 @@
     </div>
   </div>
 
-  <!-- Modal de identidad fija por teléfono (solo 1 vez) -->
   <div id="whoModal" class="modal">
     <div class="modal-box">
       <h3>📱 ¿Quién usa este teléfono?</h3>
@@ -230,18 +232,21 @@
 
   <div id="familyModal" class="modal" onclick="closeModalOutside(event, 'familyModal')">
     <div class="modal-box">
-      <h3>👨‍👩‍👧 Integrantes y Código</h3>
+      <h3>👨‍👩‍👧 Integrantes y Teléfonos</h3>
       <label for="familyCodeInput">Código de familia (compártelo)</label>
       <div class="row" style="margin-bottom:14px;">
         <input id="familyCodeInput" type="text" placeholder="Ej: FAMILIA-CALI" />
         <button class="btn-secondary" onclick="saveFamilyCode()">Guardar</button>
       </div>
-      <label for="newMemberInput">Agregar familiar</label>
-      <div class="row" style="margin-bottom:14px;">
-        <input id="newMemberInput" type="text" placeholder="Nombre (Ej: Esposa, Mamá)" />
+
+      <label>Agregar familiar con celular</label>
+      <input id="newMemberInput" type="text" placeholder="Nombre (Ej: Esposa, Mamá)" style="margin-bottom:8px;" />
+      <div class="row" style="margin-top:0; margin-bottom:14px;">
+        <input id="newMemberPhoneInput" type="tel" placeholder="Celular (Ej: 3001234567)" />
         <button class="btn-secondary" onclick="addMember()">Agregar</button>
       </div>
-      <div id="manageMembersList" style="max-height:180px; overflow-y:auto; margin-bottom:12px;"></div>
+
+      <div id="manageMembersList" style="max-height:210px; overflow-y:auto; margin-bottom:12px;"></div>
       <button class="btn-secondary" style="width:100%;" onclick="closeModal('familyModal')">Listo</button>
     </div>
   </div>
@@ -285,9 +290,9 @@
         familyCode: code,
         updatedAtMs: Date.now(),
         members: [
-          { id: "1", name: "Yo", status: "none", note: "", updatedAt: "", locationUrl: "" },
-          { id: "2", name: "Esposa", status: "none", note: "", updatedAt: "", locationUrl: "" },
-          { id: "3", name: "Mamá", status: "none", note: "", updatedAt: "", locationUrl: "" }
+          { id: "1", name: "Yo", phone: "", status: "none", note: "", updatedAt: "", locationUrl: "" },
+          { id: "2", name: "Esposa", phone: "", status: "none", note: "", updatedAt: "", locationUrl: "" },
+          { id: "3", name: "Mamá", phone: "", status: "none", note: "", updatedAt: "", locationUrl: "" }
         ]
       };
     }
@@ -311,6 +316,13 @@
       const room = currentRoom();
       const targetId = deviceMemberId || state.selectedId;
       return room.members.find(m => m.id === targetId) || room.members[0];
+    }
+
+    function normalizePhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.length === 10 && digits.startsWith("3")) return "57" + digits;
+      return digits;
     }
 
     function saveLocalState() {
@@ -480,6 +492,7 @@
       room.members.forEach(m => {
         const meta = STATUS_META[m.status] || STATUS_META.none;
         if (m.status === "help") helpMembers.push(m);
+        const cleanPhone = normalizePhone(m.phone);
         const item = document.createElement("div");
         item.className = "member-item";
         item.innerHTML = `
@@ -487,7 +500,10 @@
             <strong>${escapeHtml(m.name)}</strong>
             <small>${m.updatedAt ? "Hoy " + m.updatedAt : "Sin hora"}</small>
             ${m.note ? `<div class="member-note">📝 ${escapeHtml(m.note)}</div>` : ""}
-            ${m.locationUrl ? `<a class="map-link" href="${escapeHtml(m.locationUrl)}" target="_blank" rel="noopener">📍 Ver ubicación en mapa</a>` : ""}
+            <div class="quick-links">
+              ${m.locationUrl ? `<a class="map-link" href="${escapeHtml(m.locationUrl)}" target="_blank" rel="noopener">📍 Ver mapa</a>` : ""}
+              ${cleanPhone ? `<a class="phone-link" href="tel:+${cleanPhone}">📞 Llamar</a>` : ""}
+            </div>
           </div>
           <span class="badge ${meta.badge}">${meta.label}</span>
         `;
@@ -496,11 +512,13 @@
 
       const alertBox = document.getElementById("helpAlert");
       if (helpMembers.length > 0) {
-        const linksHtml = helpMembers
-          .filter(x => x.locationUrl)
-          .map(x => `<a href="${escapeHtml(x.locationUrl)}" target="_blank" rel="noopener">📍 Ver ubicación de ${escapeHtml(x.name)}</a>`)
-          .join(" ");
-        alertBox.innerHTML = `<div><strong>🆘 ALERTA FAMILIAR:</strong> ${escapeHtml(helpMembers.map(x => x.name).join(", "))} pidió apoyo.</div>${linksHtml}`;
+        const actionsHtml = helpMembers.map(x => {
+          const cleanPhone = normalizePhone(x.phone);
+          const mapBtn = x.locationUrl ? `<a href="${escapeHtml(x.locationUrl)}" target="_blank" rel="noopener">📍 Mapa ${escapeHtml(x.name)}</a>` : "";
+          const callBtn = cleanPhone ? `<a class="call-link" href="tel:+${cleanPhone}">📞 Llamar ${escapeHtml(x.name)}</a>` : "";
+          return `${mapBtn} ${callBtn}`;
+        }).join(" ");
+        alertBox.innerHTML = `<div><strong>🆘 ALERTA FAMILIAR:</strong> ${escapeHtml(helpMembers.map(x => x.name).join(", "))} pidió apoyo.</div><div class="alert-actions">${actionsHtml}</div>`;
         alertBox.classList.add("active");
         notifyHelpAlert(helpMembers);
       } else {
@@ -512,10 +530,16 @@
       manage.innerHTML = "";
       room.members.forEach(m => {
         const row = document.createElement("div");
-        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);";
+        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);gap:8px;";
         row.innerHTML = `
-          <span>${escapeHtml(m.name)}</span>
-          ${room.members.length > 1 ? `<button class="btn-secondary" style="padding:4px 10px;font-size:0.75rem;color:#fca5a5;" onclick="removeMember('${m.id}')">Quitar</button>` : ""}
+          <div>
+            <div>${escapeHtml(m.name)}</div>
+            <small style="color:#94a3b8;font-size:0.75rem;">${m.phone ? "📱 " + escapeHtml(m.phone) : "Sin celular"}</small>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-secondary" style="padding:4px 8px;font-size:0.72rem;" onclick="editMemberPhone('${m.id}')">Tel</button>
+            ${room.members.length > 1 ? `<button class="btn-secondary" style="padding:4px 8px;font-size:0.72rem;color:#fca5a5;" onclick="removeMember('${m.id}')">Quitar</button>` : ""}
+          </div>
         `;
         manage.appendChild(row);
       });
@@ -596,12 +620,27 @@
 
     async function addMember() {
       const input = document.getElementById("newMemberInput");
+      const phoneInput = document.getElementById("newMemberPhoneInput");
       const name = input.value.trim();
+      const phone = phoneInput.value.trim();
       if (!name) return;
       const room = currentRoom();
       const id = String(Date.now());
-      room.members.push({ id, name, status: "none", note: "", updatedAt: "", locationUrl: "" });
+      room.members.push({ id, name, phone, status: "none", note: "", updatedAt: "", locationUrl: "" });
       input.value = "";
+      phoneInput.value = "";
+      saveLocalState();
+      render();
+      await pushCloudState();
+    }
+
+    async function editMemberPhone(id) {
+      const room = currentRoom();
+      const m = room.members.find(x => x.id === id);
+      if (!m) return;
+      const next = prompt(`Número de celular para ${m.name} (Ej: 3001234567):`, m.phone || "");
+      if (next === null) return;
+      m.phone = next.trim();
       saveLocalState();
       render();
       await pushCloudState();
@@ -626,7 +665,6 @@
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    // Registrar Service Worker básico en memoria para soporte PWA en HTTPS
     if ("serviceWorker" in navigator && window.location.protocol === "https:") {
       const swCode = `self.addEventListener("fetch", () => {});`;
       const blob = new Blob([swCode], { type: "application/javascript" });
