@@ -267,7 +267,8 @@
   <script>
     const CLOUD_CONFIG = {
       url: "https://rvscxxqnkdejbmvtbvnq.supabase.co",
-      anonKey: "sb_publishable_qebNNB7Yjx-q4vEoSNWLzA_dW4WTXN3"
+      anonKey: "sb_publishable_qebNNB7Yjx-q4vEoSNWLzA_dW4WTXN3",
+      vapidPublicKey: "BPTNDUoDKBhcVd6vP9ZejJ4vvCHOEAnqRXsYK_tNakmaZTTssV9IU3KFo4xeDLFXcPq3kBD4boaAkJB2OL3bO6I"
     };
 
     const STORAGE_KEY = "tmc_ytc_data_v2";
@@ -284,6 +285,7 @@
     let state = loadLocalState();
     let deviceMemberId = localStorage.getItem(DEVICE_MEMBER_KEY) || "";
     let lastAlertSignature = "";
+    let swRegistration = null;
 
     function defaultRoom(code) {
       return {
@@ -329,6 +331,82 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = atob(base64);
+      return Uint8Array.from([...rawData].map((ch) => ch.charCodeAt(0)));
+    }
+
+    async function registerServiceWorker() {
+      if (!("serviceWorker" in navigator) || window.location.protocol !== "https:") return null;
+      try {
+        swRegistration = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        await navigator.serviceWorker.ready;
+        return swRegistration;
+      } catch (err) {
+        console.error("Error registrando sw.js:", err);
+        return null;
+      }
+    }
+
+    async function savePushSubscriptionToSupabase(subscription) {
+      if (!cloudEnabled || !subscription) return false;
+      const room = currentRoom();
+      const member = activeMember();
+      const subJson = subscription.toJSON();
+
+      try {
+        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/push_subscriptions?on_conflict=endpoint`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: CLOUD_CONFIG.anonKey,
+            Authorization: `Bearer ${CLOUD_CONFIG.anonKey}`,
+            Prefer: "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify([{
+            family_code: room.familyCode,
+            member_id: member ? member.id : "web-device",
+            endpoint: subJson.endpoint,
+            subscription: subJson
+          }])
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          console.error("Error guardando push_subscriptions:", res.status, errText);
+          showToast(`Push no guardado (${res.status})`);
+          return false;
+        }
+        return true;
+      } catch (err) {
+        console.error("Error de red guardando suscripción:", err);
+        return false;
+      }
+    }
+
+    async function syncWebPushSubscription(askPermission = false) {
+      if (!("Notification" in window)) return false;
+      const reg = swRegistration || await registerServiceWorker();
+      if (!reg || !("pushManager" in reg)) return false;
+
+      let permission = Notification.permission;
+      if (permission === "default" && askPermission) {
+        permission = await Notification.requestPermission();
+      }
+      if (permission !== "granted") return false;
+
+      let subscription = await reg.pushManager.getSubscription();
+      if (!subscription && CLOUD_CONFIG.vapidPublicKey) {
+        subscription = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(CLOUD_CONFIG.vapidPublicKey)
+        });
+      }
+      if (!subscription) return false;
+      return await savePushSubscriptionToSupabase(subscription);
+    }
+
     function openWhoModal() {
       const room = currentRoom();
       const sel = document.getElementById("whoSelectModal");
@@ -343,7 +421,7 @@
       openModal("whoModal");
     }
 
-    function confirmDeviceMember() {
+    async function confirmDeviceMember() {
       const chosen = document.getElementById("whoSelectModal").value;
       deviceMemberId = chosen;
       state.selectedId = chosen;
@@ -351,6 +429,7 @@
       saveLocalState();
       closeModal("whoModal");
       render();
+      await syncWebPushSubscription(false);
       showToast("Identidad guardada en este teléfono");
     }
 
@@ -360,7 +439,12 @@
         return;
       }
       const perm = await Notification.requestPermission();
-      showToast(perm === "granted" ? "Alertas SOS activadas" : "Permiso denegado");
+      if (perm !== "granted") {
+        showToast("Permiso denegado");
+        return;
+      }
+      const saved = await syncWebPushSubscription(false);
+      showToast(saved ? "Alertas SOS y Push activadas" : "Permiso activo (revisar Push)");
     }
 
     function notifyHelpAlert(helpMembers) {
@@ -619,6 +703,7 @@
       if (!state.rooms[val]) state.rooms[val] = defaultRoom(val);
       saveLocalState();
       render();
+      await syncWebPushSubscription(false);
       await pullCloudState(true);
     }
 
@@ -669,14 +754,13 @@
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
-      const swCode = `self.addEventListener("fetch", () => {});`;
-      const blob = new Blob([swCode], { type: "application/javascript" });
-      navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
-    }
-
     render();
     if (!deviceMemberId) openWhoModal();
+    registerServiceWorker().then(() => {
+      if ("Notification" in window && Notification.permission === "granted") {
+        syncWebPushSubscription(false);
+      }
+    });
     pullCloudState(false);
     setInterval(() => pullCloudState(false), 8000);
   </script>
