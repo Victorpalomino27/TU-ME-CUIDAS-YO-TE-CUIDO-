@@ -268,7 +268,8 @@
     const CLOUD_CONFIG = {
       url: "https://rvscxxqnkdejbmvtbvnq.supabase.co",
       anonKey: "sb_publishable_qebNNB7Yjx-q4vEoSNWLzA_dW4WTXN3",
-      vapidPublicKey: "BPTNDUoDKBhcVd6vP9ZejJ4vvCHOEAnqRXsYK_tNakmaZTTssV9IU3KFo4xeDLFXcPq3kBD4boaAkJB2OL3bO6I"
+      vapidPublicKey: "BPTNDUoDKBhcVd6vP9ZejJ4vvCHOEAnqRXsYK_tNakmaZTTssV9IU3KFo4xeDLFXcPq3kBD4boaAkJB2OL3bO6I",
+      syncFunction: "sync-family-room"
     };
 
     const STORAGE_KEY = "tmc_ytc_data_v2";
@@ -479,35 +480,40 @@
       });
     }
 
+    async function invokeSyncFunction(body) {
+      const res = await fetch(`${CLOUD_CONFIG.url}/functions/v1/${CLOUD_CONFIG.syncFunction}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: CLOUD_CONFIG.anonKey,
+          Authorization: `Bearer ${CLOUD_CONFIG.anonKey}`
+        },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
     async function pushCloudState() {
       if (!cloudEnabled) return false;
       const room = currentRoom();
+      const member = activeMember();
       room.updatedAtMs = Date.now();
       try {
-        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/family_rooms?on_conflict=code`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: CLOUD_CONFIG.anonKey,
-            Authorization: `Bearer ${CLOUD_CONFIG.anonKey}`,
-            Prefer: "resolution=merge-duplicates"
-          },
-          body: JSON.stringify([{
-            code: room.familyCode,
-            data: room,
-            updated_at: new Date().toISOString()
-          }])
+        await invokeSyncFunction({
+          action: "update_status",
+          family_code: room.familyCode,
+          member_id: member ? member.id : null,
+          status: member ? member.status : "active",
+          payload: { data: room }
         });
-        if (!res.ok) {
-          const errText = await res.text();
-          console.error("Supabase POST error:", res.status, errText);
-          showToast(`Error nube (${res.status})`);
-          return false;
-        }
         return true;
       } catch (err) {
-        console.error("Supabase network error:", err);
-        showToast("Sin conexión al subir a la nube");
+        console.error("Error sincronizando con Edge Function:", err);
+        showToast(`Error nube (${err.message || "401"})`);
         return false;
       }
     }
@@ -518,21 +524,13 @@
         return;
       }
       try {
-        const code = encodeURIComponent(currentRoom().familyCode);
-        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/family_rooms?code=eq.${code}&select=data`, {
-          headers: {
-            apikey: CLOUD_CONFIG.anonKey,
-            Authorization: `Bearer ${CLOUD_CONFIG.anonKey}`
-          }
+        const local = currentRoom();
+        const data = await invokeSyncFunction({
+          action: "get",
+          family_code: local.familyCode
         });
-        if (!res.ok) {
-          if (notify) showToast(`Error al leer nube (${res.status})`);
-          return;
-        }
-        const rows = await res.json();
-        if (rows[0]?.data) {
-          const remote = rows[0].data;
-          const local = currentRoom();
+        const remote = data?.room?.data || data?.room || null;
+        if (remote && remote.members) {
           if ((remote.updatedAtMs || 0) > (local.updatedAtMs || 0)) {
             state.rooms[local.familyCode] = remote;
             saveLocalState();
@@ -545,8 +543,8 @@
           showToast("Sin datos en la nube aún");
         }
       } catch (err) {
-        console.error("Supabase pull error:", err);
-        if (notify) showToast("Error de red al sincronizar");
+        console.error("Error leyendo Edge Function:", err);
+        if (notify) showToast(`Error al leer nube (${err.message || "red"})`);
       }
     }
 
